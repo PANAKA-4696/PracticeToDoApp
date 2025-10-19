@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import jp.ac.neec.it.k023c0024.practicetodoapp.ui.theme.PracticeToDoAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -34,7 +35,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 //Greeting関数の定義のほうを変更
-@Comporsable
+@Composable
 fun Greeting(name: String, modifier: Modifier = Modifier){
     // Column に、呼び出し元から渡された modifier (Scaffoldのpaddingなど) を適用します。
     // その上で、さらに内側に 16dp の padding を追加します。
@@ -56,6 +57,8 @@ fun Greeting(name: String, modifier: Modifier = Modifier){
 @Composable
 fun GreetingPreview() {
     PracticeToDoAppTheme {
+        //Greeting("Android")を呼び出すだけ
+        //modifierは渡さなくてOK(modifier = Modifierとデフォルト値が入っているため)
         //プレビュー側もmodifierを指定する必要はない
         Greeting("Android")
     }
