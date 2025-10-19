@@ -5,12 +5,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role.Companion.Checkbox
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -34,32 +45,46 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-//Greeting関数の定義のほうを変更
+// ToDoの一行分
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier){
-    // Column に、呼び出し元から渡された modifier (Scaffoldのpaddingなど) を適用します。
-    // その上で、さらに内側に 16dp の padding を追加します。
-    //Textを縦に並べるColumnを追加
-    Column(
-        modifier = modifier.padding(16.dp)
-    ){//周りに16dpの余白を追加
-        Text(
-            text = "こんにちは、 $name!",
-            fontSize = 24.sp //文字サイズを24spに指定
+fun TodoItem(taskName: String, checked: Boolean, modifier: Modifier = Modifier){
+    Row(
+        modifier = modifier
+            .fillMaxSize()//Row全体を横幅いっぱいに
+            .padding(horizontal = 16.dp, vertical = 8.dp), //横に16,縦に8の余白
+        verticalAlignment = Alignment.CenterVertically //中の要素を縦方向の中央にそろえる
+    ) {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = null //今はまだクリックしても何もなくてOK
         )
+        Spacer(modifier = Modifier.width(16.dp)) //チェックボックスとテキストの間に16dpの隙間
+
         Text(
-            text = "ToDoアプリを作ろう！",
+            text = taskName,
+            modifier = Modifier.weight(1f) //このtextが残りのスペースを全部もらう
         )
+        Spacer(modifier = Modifier.width(16.dp)) //テキストとボタンの間に16dpの隙間
+
+        IconButton(onClick = {/* 今はまだクリックしても何もしなくてOK */}) {
+            Icon(
+                imageVector = Icons.Default.Close, //標準の「閉じる(X)」アイコン
+                contentDescription = "タスクを削除" //読み上げ機能用の説明
+            )
+        }
+
     }
 }
 
+//プレビュー用の関数
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
+fun TodoItemPreview(){
     PracticeToDoAppTheme {
-        //Greeting("Android")を呼び出すだけ
-        //modifierは渡さなくてOK(modifier = Modifierとデフォルト値が入っているため)
-        //プレビュー側もmodifierを指定する必要はない
-        Greeting("Android")
+        //Columnで縦に二つ並べてプレビューしてみましょう
+        Column {
+            TodoItem(taskName = "Jetpack Composeを学ぶ", checked = true)
+            TodoItem(taskName = "ToDoアプリを完成させる", checked = false)
+        }
     }
 }
