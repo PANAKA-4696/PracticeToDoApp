@@ -35,11 +35,9 @@ class MainActivity : ComponentActivity() {
             PracticeToDoAppTheme {//アプリのテーマ(デザイン)
                 //Scaffold:アプリの枠組み Surface:土台や表面
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    //Greetingを呼び出すときのmodifierを、Scaffoldのpaddingを適用するものに変更
-                    Greeting(//定義した関数を呼び出し
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    //アプリを実行したときに表示するものを、プレビュー用のTodoItemPreview()に差し替えて置きます
+                    TodoItemPreview() //ここを変更
+                    //innerPadding はここでは使和内が、、そのままで大丈夫
                 }
             }
         }
