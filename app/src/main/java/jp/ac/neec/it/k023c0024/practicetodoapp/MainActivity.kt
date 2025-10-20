@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -35,9 +37,9 @@ class MainActivity : ComponentActivity() {
             PracticeToDoAppTheme {//アプリのテーマ(デザイン)
                 //Scaffold:アプリの枠組み Surface:土台や表面
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    //アプリを実行したときに表示するものを、プレビュー用のTodoItemPreview()に差し替えて置きます
-                    TodoItemPreview() //ここを変更
-                    //innerPadding はここでは使和内が、、そのままで大丈夫
+                    //新しく作ったTodoListScreenを呼び出す
+                    //Scaffoldが計算した余白(innerPadding)をmodifierとして渡す
+                    TodoListScreen(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
@@ -84,5 +86,39 @@ fun TodoItemPreview(){
             TodoItem(taskName = "Jetpack Composeを学ぶ", checked = true)
             TodoItem(taskName = "ToDoアプリを完成させる", checked = false)
         }
+    }
+}
+
+//ToDoリスト全体を表示する画面
+@Composable
+fun TodoListScreen(modifier: Modifier = Modifier){
+    //(1)表示したいダミーのデータリストを作成。
+    val taskList = listOf(
+        "Jetpack Composeを学ぶ",
+        "ToDoアプリを完成させる",
+        "GitHubにプッシュする",
+        "牛乳を買う",
+        "部屋の掃除をする",
+        "ランニングする",
+        "本を読む"
+    )
+
+    //(2)スクロール可能なリスト
+    LazyColumn(
+        modifier = modifier.padding(vertical = 8.dp) //リストの上下に少し余白
+    ){
+        //(3)リストの数だけTodoItemを繰り返す
+        items(taskList) { taskName ->
+            TodoItem(taskName = taskName, checked = false)
+        }
+    }
+}
+
+//TodoListScreen用のプレビュー関数
+@Preview(showBackground = true)
+@Composable
+fun TodoListScreenPreview(){
+    PracticeToDoAppTheme {
+        TodoListScreen()
     }
 }
