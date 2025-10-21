@@ -72,6 +72,10 @@ dependencies {
     // Hiltの「コード自動生成くん」（コンパイラ）です。
     // `kapt` の道具を使って、実際にコードを生成するのがこの子です。
     kapt("com.google.dagger:hilt-android-compiler:2.51.1")
+
+    // ViewModelのStateFlowを、ライフサイクル（画面の表示中/非表示中）を
+    // 考慮しながら安全に監視(collect)するためのライブラリです。
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.3")
 }
 
 // kaptのおまじないです。
