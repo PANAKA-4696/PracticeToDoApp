@@ -2,6 +2,14 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+
+    // 'kapt' (Kotlin Annotation Processing Tool) を有効にします。
+    // Hiltは、私たちが書いた `@HiltViewModel` などの目印（アノテーション）をもとに
+    // 必要なコードを "自動生成" します。kaptは、その自動生成をKotlinで行うための道具です。
+    id("kotlin-kapt")
+
+    // 手順1で定義したHiltプラグインを、この":app"モジュールで「実際に使います！」と宣言する
+    id("com.google.dagger.hilt.android")
 }
 
 android {
@@ -56,4 +64,19 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+
+    // Hiltのライブラリ本体
+    // これにより `@HiltViewModel` などのHiltの機能が使えるようになります。
+    implementation("com.google.dagger:hilt-android:2.51.1")
+
+    // Hiltの「コード自動生成くん」（コンパイラ）です。
+    // `kapt` の道具を使って、実際にコードを生成するのがこの子です。
+    kapt("com.google.dagger:hilt-android-compiler:2.51.1")
+}
+
+// kaptのおまじないです。
+// これを入れておくと、Hiltがコード生成に失敗したときに、
+// エラーメッセージをより分かりやすく表示してくれるようになります。
+kapt {
+    correctErrorTypes = true
 }
