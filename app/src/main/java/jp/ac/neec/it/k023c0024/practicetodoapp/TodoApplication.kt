@@ -1,5 +1,6 @@
 package jp.ac.neec.it.k023c0024.practicetodoapp
 
+import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
 
 
@@ -9,7 +10,7 @@ import dagger.hilt.android.HiltAndroidApp
 @HiltAndroidApp
 
 // Androidアプリの本体である `Application` クラスを継承（機能を引き継ぐ）して、`TodoApplication` クラスを作ります。
-class TodoApplication {
+class TodoApplication : Application() {
     // 今は中身はからっぽでOK
     // Hiltが裏側で必要な処理を追加してくれる
 }
