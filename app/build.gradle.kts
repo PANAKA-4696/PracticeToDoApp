@@ -76,6 +76,10 @@ dependencies {
     // ViewModelのStateFlowを、ライフサイクル（画面の表示中/非表示中）を
     // 考慮しながら安全に監視(collect)するためのライブラリです。
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.3")
+
+    // HiltがCompose内でViewModelを簡単に見つけられるようにする
+    // (`hiltViewModel()`関数を提供してくれる)ライブラリです。
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 }
 
 // kaptのおまじないです。
