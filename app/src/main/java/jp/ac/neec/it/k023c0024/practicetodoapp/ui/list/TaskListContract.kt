@@ -24,7 +24,9 @@ sealed interface TaskListEvent {
     // data class なので、削除対象のタスク(task)という情報を持てます。
     data class OnDelete(val task: String) : TaskListEvent
 
-    //今後ここに追加ボタンを押したイベントなども追加していきます。
+    // 新しいタスクが追加されたときのイベント
+    // @param taskName 追加するタスクの文字列
+    data class OnAddTask(val taskName: String) : TaskListEvent
 }
 
 // ViewModelからUIへ送る一度きりの副作用（Effect）
