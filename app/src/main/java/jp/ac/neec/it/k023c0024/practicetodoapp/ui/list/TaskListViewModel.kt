@@ -87,23 +87,14 @@ class TaskListViewModel @Inject constructor(
 
     // タスクを削除する処理
     private fun deleteTask(taskToDelete: String){
-        // _uiStateを更新する
-        _uiState.update { currentState ->
-            // 現在のStateのtasksリストから、削除対象(taskToDelete) "以外" のものだけを抽出
-            val newTasks = currentState.taskList.filter {
-                it != taskToDelete
-            }
+        // (2) Repository にタスク削除を依頼する
+        taskRepository.deleteTask(taskToDelete)
 
-            // リストを更新した新しいStateを返す
-            currentState.copy(
-                taskList = newTasks
-            )
-        }
+        // (3) Repository から最新のリストを再読み込みして画面を更新する
+        loadTasks()
 
-        // --- Effect を発行する ---
-        // viewModelScope.launch { ... } の中で行う（Coroutinesのルール）
+        // (4) Effectの発行（スナックバー）はそのまま残す
         viewModelScope.launch {
-            // "削除しました" というメッセージをEffectとしてUIに送信
             _effect.emit(TaskListEffect.ShowSnackbar(message = "「$taskToDelete」を削除しました"))
         }
     }
