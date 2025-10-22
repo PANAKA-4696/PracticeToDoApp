@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import jp.ac.neec.it.k023c0024.practicetodoapp.data.TaskRepository
 import jp.ac.neec.it.k023c0024.practicetodoapp.data.TaskRepositoryImpl
 import javax.inject.Singleton
+import dagger.hilt.components.SingletonComponent
 
 // Hiltに「依存関係（どの設計図にどの実装を渡すか）」を教えるためのモジュール。
 @Module
