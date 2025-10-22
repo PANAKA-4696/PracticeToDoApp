@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
+import jp.ac.neec.it.k023c0024.practicetodoapp.data.TaskRepository
 import kotlinx.coroutines.launch
 
 // ▼▼▼ Hiltのための目印 ▼▼▼
@@ -21,7 +22,10 @@ import kotlinx.coroutines.launch
 // 2. @Inject constructor()
 //    Hiltに「このViewModelを作るには、このコンストラクタ(設計図)を使ってね」と教える。
 //    (今は空っぽですが、将来RepositoryなどをHiltに自動で入れてもらうために必要です)
-class TaskListViewModel @Inject constructor() : ViewModel(){
+class TaskListViewModel @Inject constructor(
+    // Hiltが AppModule の設定を見て、自動的に TaskRepositoryImpl のインスタンスをここに入れてくれる
+    private val taskRepository: TaskRepository
+) : ViewModel(){
     //状態管理
 
     // (1) UI State (画面の状態)
@@ -59,22 +63,17 @@ class TaskListViewModel @Inject constructor() : ViewModel(){
 
     // タスクを読み込む処理
     private fun loadTasks(){
-        // (今はダミーデータを読み込む)
-        val dummyTasks = listOf(
-            "Jetpack Composeを学ぶ (VM)", // (VMから来たことがわかるように)
-            "ToDoアプリを完成させる (VM)",
-            "GitHubにプッシュする (VM)",
-            "牛乳を買う (VM)",
-            "部屋の掃除をする (VM)",
-            "ランニングする (VM)",
-            "本を読む (VM)"
-        )
+        // ViewModel が自分でダミーデータを作るのをやめる
+        // val dummyTasks = listOf(...) // ← 削除する
+
+        // 代わりに、Repository に「タスクちょうだい」とお願いする
+        val tasksFromRepo = taskRepository.getTasks()
 
         // _uiStateを更新する
         _uiState.update { currentState ->
             // 現在のStateをコピーして、tasksリストだけをダミーデータで上書き
             currentState.copy(
-                taskList     = dummyTasks
+                taskList = tasksFromRepo // ← Repoから来たリストで更新
             )
 
         }
