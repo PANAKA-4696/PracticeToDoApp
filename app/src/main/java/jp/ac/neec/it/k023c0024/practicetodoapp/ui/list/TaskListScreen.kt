@@ -1,5 +1,8 @@
 package jp.ac.neec.it.k023c0024.practicetodoapp.ui.list
 
+import android.graphics.Outline
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,11 +12,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
@@ -23,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,10 +87,27 @@ fun TaskListScreen(
         viewModel.dispatch(TaskListEvent.OnAppear)
     }
 
+    // (a) 入力テキストボックス用の「状態」をUI側で持つ
+    // (これはViewModelのUiStateに入れても良いですが、UIで完結する状態はUIで持つのが一般的です)
+    var inputText by remember { mutableStateOf("") }
+
     // (5) UIの枠組み (Scaffold)
     // `Scaffold` を使うと、スナックバーを表示する場所を簡単に用意できます。
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        // (b) Scaffold の bottomBar (画面下部) に入力欄を追加
+        bottomBar = {
+            TaskInputBar(
+                text = inputText
+                onTextChenge = {inputText = it}, // テキストが変更されたら状態を更新
+                onAddTask = {
+                    // 追加ボタンが押されたら、Eventを発行
+                    viewModel.dispatch(TaskListEvent.OnAddTask(inputText))
+                    // テキストボックスを空にする
+                    inputText = ""
+                }
+            )
+        }
     ) { innerPadding ->
         // (6) 実際のリスト表示UIを呼び出す
         // 賢いコンポーネント(TaskListScreen)はロジックに集中し、
@@ -98,6 +122,44 @@ fun TaskListScreen(
         )
     }
 }
+
+// (7) 新しいコンポーザブル：タスク入力バー
+@Composable
+fun TaskInputBar(
+    text: String,
+    onTextChange: (String) -> Unit,
+    onAddTask: () -> Unit,
+    modifier: Modifier = Modifier
+){
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp) //要素間のスペース
+    ){
+        // (a) テキスト入力欄
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChange,
+            label = { Text("新しいタスク") },
+            modifier = Modifier.weight(1f) // 残りの幅を全部もらう
+        )
+
+        // (b) 追加ボタン
+        Button(
+            onClick = onAddTask,
+            // テキストが空のときはボタンを押せないようにする
+            enabled = text.isNotBlank()
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = "タスクを追加"
+            )
+        }
+    }
+}
+
 
 //【アホなコンポーネント (Dumb Component)】
 // UIの「見た目」だけを担当する。ViewModelのことは何も知らない。
@@ -186,11 +248,20 @@ fun TodoListPreview(){
                     "プレビュー：ToDoアプリ"
                 )
             )
-            // (2) ダミーデータをDumbコンポーネントに渡して表示
-            TodoList(
-                uiState = dummyState,
-                onDeleteTask = {} // プレビューでは何もしない
-            )
+            // プレビューをColumnで囲み、入力欄も表示してみる
+            Column {
+                // (2) ダミーデータをDumbコンポーネントに渡して表示
+                TodoList(
+                    uiState = dummyState,
+                    onDeleteTask = {} // プレビューでは何もしない
+                )
+                TaskInputBar(
+                    text = "プレビューのテキスト",
+                    onTextChange = {},
+                    onAddTask = {}
+                )
+            }
+
         }
     }
 }
