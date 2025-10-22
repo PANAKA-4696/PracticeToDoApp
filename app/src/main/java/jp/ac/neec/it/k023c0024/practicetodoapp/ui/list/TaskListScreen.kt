@@ -1,6 +1,5 @@
 package jp.ac.neec.it.k023c0024.practicetodoapp.ui.list
 
-import android.graphics.Outline
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import jp.ac.neec.it.k023c0024.practicetodoapp.ui.theme.PracticeToDoAppTheme
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.runtime.setValue
 
 //【賢いコンポーネント (Smart Component)】
 // ViewModelと接続し、状態(State)の監視とイベント(Event)の送信を行う、
@@ -94,12 +94,12 @@ fun TaskListScreen(
     // (5) UIの枠組み (Scaffold)
     // `Scaffold` を使うと、スナックバーを表示する場所を簡単に用意できます。
     Scaffold(
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         // (b) Scaffold の bottomBar (画面下部) に入力欄を追加
         bottomBar = {
             TaskInputBar(
-                text = inputText
-                onTextChenge = {inputText = it}, // テキストが変更されたら状態を更新
+                text = inputText,
+                onTextChange = {inputText = it}, // テキストが変更されたら状態を更新
                 onAddTask = {
                     // 追加ボタンが押されたら、Eventを発行
                     viewModel.dispatch(TaskListEvent.OnAddTask(inputText))
@@ -107,7 +107,7 @@ fun TaskListScreen(
                     inputText = ""
                 }
             )
-        }
+        },
     ) { innerPadding ->
         // (6) 実際のリスト表示UIを呼び出す
         // 賢いコンポーネント(TaskListScreen)はロジックに集中し、
@@ -253,7 +253,8 @@ fun TodoListPreview(){
                 // (2) ダミーデータをDumbコンポーネントに渡して表示
                 TodoList(
                     uiState = dummyState,
-                    onDeleteTask = {} // プレビューでは何もしない
+                    onDeleteTask = {}, // プレビューでは何もしない
+                    modifier = Modifier.weight(1f)
                 )
                 TaskInputBar(
                     text = "プレビューのテキスト",
