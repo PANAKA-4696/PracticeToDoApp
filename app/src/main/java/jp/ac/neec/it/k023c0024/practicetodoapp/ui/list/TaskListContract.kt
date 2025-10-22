@@ -35,5 +35,7 @@ sealed interface TaskListEffect {
     // スナックバーを表示する
     data class ShowSnackbar(val message: String) : TaskListEffect
 
-    //今後、ここに画面遷移のEffectも追加できる
+    // 新しいタスクが追加されたときのイベント
+    // @param taskName 追加するタスクの文字列
+    data class OnAddTask(val taskName: String) : TaskListEvent
 }
