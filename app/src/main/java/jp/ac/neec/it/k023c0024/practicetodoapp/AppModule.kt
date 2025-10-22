@@ -15,7 +15,6 @@ abstract class AppModule {
     //「TaskRepository (設計図) が欲しい」と言われたら、
     //「TaskRepositoryImpl (実装) のインスタンスを渡してあげて」とHiltに教える
     @Binds
-    @Singleton // アプリ内で1つだけ生成（シングルトン）するようにする
     abstract  fun bindTaskRepository(
         impl: TaskRepositoryImpl
     ): TaskRepository
