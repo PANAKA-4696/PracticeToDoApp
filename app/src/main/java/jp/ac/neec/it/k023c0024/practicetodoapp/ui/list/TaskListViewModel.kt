@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import jp.ac.neec.it.k023c0024.practicetodoapp.data.TaskRepository
 import kotlinx.coroutines.launch
 
@@ -46,7 +47,7 @@ class TaskListViewModel @Inject constructor(
     // UIから送られてくるEventを処理する唯一の関数。
     fun dispatch(event: TaskListEvent){
         // `when` を使って、飛んできたEventの種類によって処理を分岐する
-        when(event) {
+        when (event) {
             // 「画面が読み込まれた」イベントが来た場合
             is TaskListEvent.OnAppear -> {
                 loadTasks()
@@ -55,6 +56,11 @@ class TaskListViewModel @Inject constructor(
             // 「タスクが削除された」イベントが来た場合
             is TaskListEvent.OnDelete ->{
                 deleteTask(event.task)
+            }
+
+            // 「タスクが追加された」イベントが来た場合
+            is TaskListEvent.OnAddTask -> {
+                addTask(event.taskName)
             }
         }
     }
@@ -99,6 +105,20 @@ class TaskListViewModel @Inject constructor(
         viewModelScope.launch {
             // "削除しました" というメッセージをEffectとしてUIに送信
             _effect.emit(TaskListEffect.ShowSnackbar(message = "「$taskToDelete」を削除しました"))
+        }
+    }
+
+    // (3) 新しい addTask() 関数を追加
+    private  fun addTask(taskName: String){
+        // Repository にタスク追加を依頼
+        taskRepository.addTasks(taskName)
+
+        // リストを再読み込みして画面を更新
+        loadTasks()
+
+        // ついでにスナックバーも出す
+        viewModelScope.launch {
+            _effect.emit(TaskListEffect.ShowSnackbar(message = "「$taskName」を追加しました"))
         }
     }
 }
