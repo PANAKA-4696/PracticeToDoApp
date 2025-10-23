@@ -34,8 +34,4 @@ sealed interface TaskListEvent {
 sealed interface TaskListEffect {
     // スナックバーを表示する
     data class ShowSnackbar(val message: String) : TaskListEffect
-
-    // 新しいタスクが追加されたときのイベント
-    // @param taskName 追加するタスクの文字列
-    data class OnAddTask(val taskName: String) : TaskListEvent
 }
