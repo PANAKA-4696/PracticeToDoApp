@@ -1,6 +1,7 @@
 package jp.ac.neec.it.k023c0024.practicetodoapp.data
 
 import javax.inject.Inject
+import javax.inject.Singleton
 
 // TaskRepository の「実際の実装」クラス。
 // (Impl = Implementation の略)
@@ -9,7 +10,7 @@ import javax.inject.Inject
 // @Singleton の目印を（AppModuleではなく）ここに追加することで、
 // Hiltに「このクラスはアプリ内で1つだけ(シングルトン)にしてください」と教えます。
 // これにより、`tasks` リストがアプリ実行中ずっと保持されます。
-
+@Singleton // ← (2) この @Singleton をクラスに追加！
 class TaskRepositoryImpl @Inject constructor() : TaskRepository {
     // (1) タスクのリストをクラス内で保持する（DBの代わり）
     // ダミーデータを初期値として持つ MutableList を作成
