@@ -38,6 +38,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import jp.ac.neec.it.k023c0024.practicetodoapp.ui.theme.PracticeToDoAppTheme
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextDecoration
+import jp.ac.neec.it.k023c0024.practicetodoapp.data.Task
 
 //【賢いコンポーネント (Smart Component)】
 // ViewModelと接続し、状態(State)の監視とイベント(Event)の送信を行う、
@@ -118,6 +120,10 @@ fun TaskListScreen(
                 // (b) 削除ボタンが押されたら、ViewModelに「削除イベント」を送る
                 viewModel.dispatch(TaskListEvent.OnDelete(task))
             },
+            // (★ 3. TodoListに新しいイベント(onToggleCheck)を渡す)
+            onToggleCheck = { task ->
+                viewModel.dispatch(TaskListEvent.OnToggleCheck(task))
+            },
             modifier = Modifier.padding(innerPadding) // (c) Scaffoldが計算した余白を渡す
         )
     }
@@ -167,8 +173,10 @@ fun TaskInputBar(
 // (2) ユーザー操作（クリックなど）を `onDeleteTask` のようなコールバック関数で親に通知するだけが仕事です。
 @Composable
 fun TodoList(
+    // (★ 4. TodoList の引数を Task 対応に変更)
     uiState: TaskListUiState, // (1) 表示するデータ
-    onDeleteTask: (String) -> Unit, // (2) 親に通知するイベント
+    onDeleteTask: (Task) -> Unit, // (2) 親に通知するイベント String -> Taskに変更
+    onToggleCheck: (Task) -> Unit, // 新しい引数の追加
     modifier: Modifier = Modifier
 ){
     LazyColumn(
@@ -178,14 +186,20 @@ fun TodoList(
     ){
         // `uiState.taskList` (ViewModelから来たリスト) を使って
         // `items` を実行します。
-        items(uiState.taskList){ taskName ->
+        // (★ 5. key を指定するとパフォーマンスが向上する)
+        items(
+            items = uiState.taskList,
+            key = { task -> task.id } // (各タスクをIDで一意に識別する)
+        ){ task -> // (taskName ではなく task オブジェクト全体を受け取る)
             TodoItem(
-                taskName = taskName,
-                checked = false, // (今はまだチェック機能は未実装)
+                task = task, // (★ 6. task オブジェクトを丸ごと渡す)
                 // 削除(×)ボタンが押されたら...
                 onDeleteClick = {
                     // ...親から渡された `onDeleteTask` 関数を呼び出す
-                    onDeleteTask(taskName)
+                    onDeleteTask(task) // taskオブジェクトを渡す
+                },
+                onToggleCheck = {
+                    onToggleCheck(task) // (★ 7. 新しいイベントを渡す)
                 }
             )
         }
@@ -195,10 +209,11 @@ fun TodoList(
 //【アホなコンポーネント (Dumb Component)】
 // ToDoの1行分の見た目だけを担当。
 @Composable
+// (★ 8. TodoItem の引数を Task 対応に変更)
 fun TodoItem(
-    taskName: String,
-    checked: Boolean,
+    task: Task, // (taskName や checked をバラバラに受け取るのをやめ、Taskで受け取る)
     onDeleteClick: () -> Unit, // (1) 削除ボタンが押されたことを親に通知する
+    onToggleCheck: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -207,14 +222,22 @@ fun TodoItem(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ){
+        // (★ 9. Checkbox を Task の状態と連動させる)
         Checkbox(
-            checked = checked,
-            onCheckedChange = null
+            checked = task.isChecked, // (taskの状態でチェックON/OFFを決める)
+            onCheckedChange = { onToggleCheck() } // (チェックが押されたらイベントを親に通知)
         )
         Spacer(modifier = Modifier.width(16.dp))
 
+        // (★ 10. Text を Task の状態と連動させる)
         Text(
-            text = taskName,
+            text = task.name, // (taskの名前を表示)
+            // (もしタスクがチェック済みなら、取り消し線を入れる)
+            textDecoration = if (task.isChecked){
+                TextDecoration.LineThrough
+            } else {
+                TextDecoration.None
+            },
             modifier = Modifier.weight(1f)
         )
 
@@ -233,6 +256,7 @@ fun TodoItem(
 // --- プレビュー ---
 // プレビューは `TodoList` (Dumbコンポーネント) に対して行います。
 // これにより、ViewModelがなくてもUIの確認ができます。
+// (★ 11. プレビューも Task オブジェクトを使うように修正)
 @Preview(showBackground = true)
 @Composable
 fun TodoListPreview(){
@@ -244,8 +268,8 @@ fun TodoListPreview(){
             // (1) プレビュー用のダミーデータ(UiState)を作る
             val dummyState = TaskListUiState(
                 taskList = listOf(
-                    "プレビュー：Jetpack Compose",
-                    "プレビュー：ToDoアプリ"
+                    Task(id = 1L, name = "プレビュー：Jetpack Compose", isChecked = false),
+                    Task(id = 2L, name = "プレビュー：ToDoアプリ", isChecked = true) // (チェック済み)
                 )
             )
             // プレビューをColumnで囲み、入力欄も表示してみる
@@ -254,7 +278,7 @@ fun TodoListPreview(){
                 TodoList(
                     uiState = dummyState,
                     onDeleteTask = {}, // プレビューでは何もしない
-                    modifier = Modifier.weight(1f)
+                    onToggleCheck = {} // 新しいイベントのダミーを追加
                 )
                 TaskInputBar(
                     text = "プレビューのテキスト",
