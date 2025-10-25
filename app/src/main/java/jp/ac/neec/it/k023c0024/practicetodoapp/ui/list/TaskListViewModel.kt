@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
+import jp.ac.neec.it.k023c0024.practicetodoapp.data.Task
 import jp.ac.neec.it.k023c0024.practicetodoapp.data.TaskRepository
 import kotlinx.coroutines.launch
 
@@ -54,12 +55,17 @@ class TaskListViewModel @Inject constructor(
 
             // 「タスクが削除された」イベントが来た場合
             is TaskListEvent.OnDelete ->{
-                deleteTask(event.task)
+                deleteTask(event.task) // (Taskを渡す)
             }
 
             // 「タスクが追加された」イベントが来た場合
             is TaskListEvent.OnAddTask -> {
                 addTask(event.taskName)
+            }
+
+            // 「チェック」イベントが着た場合
+            is TaskListEvent.OnToggleCheck -> {
+                toggleCheck(event.task)
             }
         }
     }
@@ -85,7 +91,7 @@ class TaskListViewModel @Inject constructor(
     }
 
     // タスクを削除する処理
-    private fun deleteTask(taskToDelete: String){
+    private fun deleteTask(taskToDelete: Task){ // Taskを受け取る用に変更
         // (2) Repository にタスク削除を依頼する
         taskRepository.deleteTask(taskToDelete)
 
@@ -110,5 +116,17 @@ class TaskListViewModel @Inject constructor(
         viewModelScope.launch {
             _effect.emit(TaskListEffect.ShowSnackbar(message = "「$taskName」を追加しました"))
         }
+    }
+
+    // タスクのチェック状態をトグル（反転）する
+    private fun toggleCheck(task: Task){
+        // (a) taskの isChecked プロパティだけを反転させた "コピー" を作る
+        val updatedTask = task.copy(isChecked = !task.isChecked)
+
+        // (b) Repositoryに「このTaskで情報を更新して」と依頼
+        taskRepository.updateTask(updatedTask)
+
+        // (c) リストを再読み込みして画面を更新
+        loadTasks()
     }
 }
